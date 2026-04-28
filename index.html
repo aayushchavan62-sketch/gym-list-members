@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nittro Gym | Gym Management System</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Colors */
+            --bg-color: #0f172a;
+            --surface-color: rgba(30, 41, 59, 0.7);
+            --surface-color-solid: #1e293b;
+            --primary-color: #3b82f6;
+            --primary-hover: #2563eb;
+            --secondary-color: #8b5cf6;
+            --accent-color: #10b981;
+            --danger-color: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            
+            /* Glassmorphism */
+            --glass-bg: rgba(30, 41, 59, 0.6);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            --glass-blur: blur(12px);
+            
+            /* Utils */
+            --border-radius: 16px;
+            --border-radius-sm: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 260px;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-right: var(--glass-border);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            text-decoration: none;
+            background: linear-gradient(to right, #ff4b2b, #ff416c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand i {
+            -webkit-text-fill-color: #ff4b2b;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 1rem 1.25rem;
+            border-radius: var(--border-radius-sm);
+            color: var(--text-muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: var(--transition);
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            color: var(--primary-color);
+            border-left: 3px solid var(--primary-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            border-bottom: var(--glass-border);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Glass Cards (Stats) */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-icon.members { color: var(--primary-color); }
+        .stat-icon.trainers { color: var(--secondary-color); }
+        .stat-icon.revenue { color: var(--accent-color); }
+        .stat-icon.equipment { color: #f59e0b; }
+
+        .stat-info h3 {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+
+        .stat-info p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Data Section */
+        .data-section {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--glass-shadow);
+            display: none; /* Controlled by JS */
+        }
+
+        .data-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .actions-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Form Controls */
+        .search-box {
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        input, select {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-sm);
+            color: var(--text-main);
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-box input {
+            padding-left: 2.5rem;
+            width: 250px;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .btn {
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--border-radius-sm);
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            background: rgba(255,255,255,0.05);
+            color: var(--text-muted);
+            border-radius: 6px;
+        }
+        
+        .btn-icon:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--text-main);
+        }
+
+        .btn-icon.edit:hover { color: var(--primary-color); }
+        .btn-icon.delete:hover { color: var(--danger-color); background: rgba(239, 68, 68, 0.1); }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            font-size: 0.9rem;
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge.active { background: rgba(16, 185, 129, 0.2); color: var(--accent-color); }
+        .badge.inactive { background: rgba(239, 68, 68, 0.2); color: var(--danger-color); }
+        .badge.maintenance { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--surface-color-solid);
+            border: var(--glass-border);
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: scale(0.95);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: var(--text-main);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 1100;
+        }
+
+        .toast {
+            background: var(--surface-color-solid);
+            border-left: 4px solid var(--accent-color);
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius-sm);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideInRight 0.3s ease forwards;
+        }
+
+        .toast.error {
+            border-left-color: var(--danger-color);
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* Responsive Design */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .actions-group {
+                width: 100%;
+                flex-direction: column;
+            }
+            .search-box input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <a href="#" class="brand">
+            <i class="fa-solid fa-dumbbell"></i> Nittro Gym
+        </a>
+        <nav>
+            <ul class="nav-links">
+                <li><a class="nav-item active" data-target="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+                <li><a class="nav-item" data-target="members"><i class="fa-solid fa-users"></i> Members</a></li>
+                <li><a class="nav-item" data-target="trainers"><i class="fa-solid fa-user-ninja"></i> Trainers</a></li>
+                <li><a class="nav-item" data-target="equipment"><i class="fa-solid fa-box"></i> Equipment</a></li>
+                <li><a class="nav-item" data-target="register"><i class="fa-solid fa-id-card"></i> Register Member</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+                <h1 id="pageTitle">Dashboard</h1>
+            </div>
+            <div class="user-profile">
+                <div class="avatar">A</div>
+                <div style="display: none; @media(min-width: 600px){display: block;}">Admin User</div>
+            </div>
+        </header>
+
+        <!-- Dashboard View -->
+        <div id="dashboard" class="data-section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon members"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-info">
+                        <h3>Total Members</h3>
+                        <p id="totalMembers">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon trainers"><i class="fa-solid fa-user-ninja"></i></div>
+                    <div class="stat-info">
+                        <h3>Active Trainers</h3>
+                        <p id="totalTrainers">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon revenue"><i class="fa-solid fa-wallet"></i></div>
+                    <div class="stat-info">
+                        <h3>Monthly Revenue</h3>
+                        <p id="totalRevenue">₹0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon equipment"><i class="fa-solid fa-dumbbell"></i></div>
+                    <div class="stat-info">
+                        <h3>Equipment Items</h3>
+                        <p id="totalEquipment">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; margin-top: 2rem;">
+                <!-- Recent Activity -->
+                <div>
+                    <h2 style="margin-bottom: 1.5rem; font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary-color);"></i> Recent Activity
+                    </h2>
+                    <div class="table-container" style="background: rgba(0,0,0,0.2); border-radius: 12px; padding: 0.5rem;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Action</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activityTableBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Revenue Chart -->
+                <div>
+                    <h2 style="margin-bottom: 1.5rem; font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fa-solid fa-chart-line" style="color: #ff4b2b;"></i> Revenue Overview
+                    </h2>
+                    <div style="background: rgba(0,0,0,0.2); border-radius: 12px; padding: 2rem; height: 300px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(255,255,255,0.05); position: relative;">
+                        <!-- Grid Lines -->
+                        <div style="position: absolute; left: 1.5rem; right: 1.5rem; top: 2rem; bottom: 4rem; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none;">
+                            <div style="border-top: 1px solid rgba(255,255,255,0.05); width: 100%;"></div>
+                            <div style="border-top: 1px solid rgba(255,255,255,0.05); width: 100%;"></div>
+                            <div style="border-top: 1px solid rgba(255,255,255,0.05); width: 100%;"></div>
+                        </div>
+                        
+                        <!-- SVG Line Plot -->
+                        <div style="position: absolute; left: 1.5rem; right: 1.5rem; top: 2rem; bottom: 4rem; z-index: 1;">
+                            <svg viewBox="0 0 500 200" preserveAspectRatio="none" style="width: 100%; height: 100%;">
+                                <!-- Gradient Fill -->
+                                <defs>
+                                    <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#ff4b2b" stop-opacity="0.3" />
+                                        <stop offset="100%" stop-color="#ff4b2b" stop-opacity="0" />
+                                    </linearGradient>
+                                </defs>
+                                <path id="revenueLineFill" d="" fill="url(#chartGradient)" />
+                                <path id="revenueLine" d="" fill="none" stroke="#ff4b2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                                <!-- Points will be added by JS -->
+                            </svg>
+                        </div>
+                        
+                        <div style="display: flex; align-items: flex-end; gap: 1rem; justify-content: space-around; height: 100%; z-index: 2;" id="monthlyRevenueGraph">
+                            <!-- Labels only -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+                @keyframes growUp {
+                    from { height: 0; }
+                }
+                .chart-bar:hover {
+                    filter: brightness(1.2);
+                    transform: scaleX(1.05);
+                    transition: all 0.2s ease;
+                }
+            </style>
+        </div>
+
+        <!-- Members View -->
+        <div id="members" class="data-section">
+            <div class="section-header">
+                <h2>Manage Members</h2>
+                <div class="actions-group">
+                    <div class="search-box">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="searchMembers" placeholder="Search members...">
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('memberModal')">
+                        <i class="fa-solid fa-plus"></i> Add Member
+                    </button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="membersTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Trainers View -->
+        <div id="trainers" class="data-section">
+            <div class="section-header">
+                <h2>Manage Trainers</h2>
+                <div class="actions-group">
+                    <div class="search-box">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="searchTrainers" placeholder="Search trainers...">
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('trainerModal')">
+                        <i class="fa-solid fa-plus"></i> Add Trainer
+                    </button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Specialization</th>
+                            <th>Phone</th>
+                            <th>Hire Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trainersTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Equipment View -->
+        <div id="equipment" class="data-section">
+            <div class="section-header">
+                <h2>Manage Equipment</h2>
+                <div class="actions-group">
+                    <div class="search-box">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="searchEquipment" placeholder="Search equipment...">
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('equipmentModal')">
+                        <i class="fa-solid fa-plus"></i> Add Equipment
+                    </button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                            <th>Qty</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="equipmentTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- Registration View -->
+        <div id="register" class="data-section">
+            <div class="section-header">
+                <h2>New Member Registration</h2>
+            </div>
+            
+            <div style="max-width: 800px; margin: 0 auto; background: rgba(0,0,0,0.2); padding: 2.5rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);">
+                <!-- Step Indicator -->
+                <div style="display: flex; justify-content: space-between; margin-bottom: 3rem; position: relative;">
+                    <div style="position: absolute; top: 15px; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.1); z-index: 1;"></div>
+                    <div class="reg-step active" id="step1-indicator" style="z-index: 2; background: var(--bg-color); padding: 0 10px;">
+                        <div style="width: 30px; height: 30px; border-radius: 50%; background: #ff4b2b; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; color: white;">1</div>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Details</span>
+                    </div>
+                    <div class="reg-step" id="step2-indicator" style="z-index: 2; background: var(--bg-color); padding: 0 10px;">
+                        <div style="width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; color: var(--text-muted);">2</div>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Plan</span>
+                    </div>
+                    <div class="reg-step" id="step3-indicator" style="z-index: 2; background: var(--bg-color); padding: 0 10px;">
+                        <div style="width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; color: var(--text-muted);">3</div>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Payment</span>
+                    </div>
+                </div>
+
+                <form id="registrationForm">
+                    <!-- Step 1: Member Details -->
+                    <div id="reg-step-1">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="regName" placeholder="e.g. Rahul Sharma" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" id="regEmail" placeholder="rahul@example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="text" id="regPhone" placeholder="98765 43210" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Address</label>
+                                <input type="text" id="regAddress" placeholder="123 Street, Mumbai" required>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label>Fitness Goals</label>
+                            <textarea id="regGoals" style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white; padding: 1rem; height: 80px; outline: none;"></textarea>
+                        </div>
+                        <div style="display: flex; justify-content: flex-end; margin-top: 2rem;">
+                            <button type="button" class="btn btn-primary" onclick="nextRegStep(2)">Continue to Plans <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Plan Selection -->
+                    <div id="reg-step-2" style="display: none;">
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                            <div class="plan-card" onclick="selectPlan('Basic', 2500)" style="cursor: pointer; padding: 1.5rem; border: 2px solid rgba(255,255,255,0.05); border-radius: 12px; text-align: center; transition: all 0.3s;">
+                                <h3 style="margin-bottom: 1rem;">Basic</h3>
+                                <p style="font-size: 1.5rem; font-weight: 700; color: #ff4b2b; margin-bottom: 1rem;">₹2,500<span style="font-size: 0.8rem; color: var(--text-muted);">/mo</span></p>
+                                <ul style="list-style: none; font-size: 0.8rem; color: var(--text-muted); text-align: left;">
+                                    <li><i class="fa-solid fa-check" style="color: #ff4b2b;"></i> Gym Access</li>
+                                    <li><i class="fa-solid fa-check" style="color: #ff4b2b;"></i> Locker Room</li>
+                                </ul>
+                            </div>
+                            <div class="plan-card" onclick="selectPlan('Pro', 5000)" style="cursor: pointer; padding: 1.5rem; border: 2px solid #ff4b2b; border-radius: 12px; text-align: center; transition: all 0.3s; position: relative;">
+                                <span style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #ff4b2b; font-size: 0.6rem; padding: 2px 8px; border-radius: 10px;">POPULAR</span>
+                                <h3 style="margin-bottom: 1rem;">Pro</h3>
+                                <p style="font-size: 1.5rem; font-weight: 700; color: #ff4b2b; margin-bottom: 1rem;">₹5,000<span style="font-size: 0.8rem; color: var(--text-muted);">/mo</span></p>
+                                <ul style="list-style: none; font-size: 0.8rem; color: var(--text-muted); text-align: left;">
+                                    <li><i class="fa-solid fa-check" style="color: #ff4b2b;"></i> Gym Access</li>
+                                    <li><i class="fa-solid fa-check" style="color: #ff4b2b;"></i> Group Classes</li>
+                                    <li><i class="fa-solid fa-check" style="color: #ff4b2b;"></i> Trainer Support</li>
+                                </ul>
+                            </div>
+                            <div class="plan-card" onclick="selectPlan('Elite', 12000)" style="cursor: pointer; padding: 1.5rem; border: 2px solid rgba(255,255,255,0.05); border-radius: 12px; text-align: center; transition: all 0.3s;">
+                                <h3 style="margin-bottom: 1rem;">Elite</h3>
+                                <p style="font-size: 1.5rem; font-weight: 700; color: #ff4b2b; margin-bottom: 1rem;">₹12,000<span style="font-size: 0.8rem; color: var(--text-muted);">/mo</span></p>
+                                <ul style="list-style: none; font-size: 0.8rem; color: var(--text-muted); text-align: left;">
+                                    <li><i class="fa-solid fa-check" style="color: #ff4b2b;"></i> All Access</li>
+                                    <li><i class="fa-solid fa-check" style="color: #ff4b2b;"></i> Personal Trainer</li>
+                                    <li><i class="fa-solid fa-check" style="color: #ff4b2b;"></i> Spa & Diet</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <input type="hidden" id="selectedPlan" value="Pro">
+                        <input type="hidden" id="planPrice" value="5000">
+                        <div style="display: flex; justify-content: space-between; margin-top: 2rem;">
+                            <button type="button" class="btn" style="background: rgba(255,255,255,0.1);" onclick="nextRegStep(1)">Back</button>
+                            <button type="button" class="btn btn-primary" onclick="nextRegStep(3)">Continue to Payment <i class="fa-solid fa-credit-card"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Payment Gateway -->
+                    <div id="reg-step-3" style="display: none;">
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                            <button type="button" class="btn pay-method active" onclick="setPayMethod('card')" id="pay-card-btn" style="flex: 1; justify-content: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">Card</button>
+                            <button type="button" class="btn pay-method" onclick="setPayMethod('upi')" id="pay-upi-btn" style="flex: 1; justify-content: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">UPI (GPay/PhonePe)</button>
+                        </div>
+
+                        <!-- Card View -->
+                        <div id="pay-view-card">
+                            <div style="background: linear-gradient(135deg, #2d3436, #000000); padding: 2rem; border-radius: 15px; margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.1);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                                    <i class="fa-solid fa-sim-card" style="font-size: 2.5rem; color: #d4af37;"></i>
+                                    <i class="fa-brands fa-cc-visa" style="font-size: 2.5rem; color: white;"></i>
+                                </div>
+                                <div class="form-group">
+                                    <label style="color: rgba(255,255,255,0.5); font-size: 0.7rem;">CARD NUMBER</label>
+                                    <input type="text" placeholder="**** **** **** 1234" style="background: transparent; border: none; font-size: 1.25rem; letter-spacing: 3px; padding: 0; color: white; outline: none; width: 100%;">
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-top: 1rem;">
+                                    <div class="form-group">
+                                        <label style="color: rgba(255,255,255,0.5); font-size: 0.7rem;">EXPIRY</label>
+                                        <input type="text" placeholder="MM/YY" style="background: transparent; border: none; width: 60px; padding: 0; color: white; outline: none;">
+                                    </div>
+                                    <div class="form-group">
+                                        <label style="color: rgba(255,255,255,0.5); font-size: 0.7rem;">CVV</label>
+                                        <input type="password" placeholder="***" style="background: transparent; border: none; width: 40px; padding: 0; color: white; outline: none;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- UPI View -->
+                        <div id="pay-view-upi" style="display: none; background: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: 15px; margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.05);">
+                            <p style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--text-muted);">Choose your UPI app:</p>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                                <div class="upi-option" onclick="selectUpi('GPay')" style="padding: 1rem; background: white; border-radius: 10px; cursor: pointer; text-align: center;">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/Google_Pay_%28GPay%29_Logo_%282020%29.svg" alt="GPay" style="height: 25px;">
+                                </div>
+                                <div class="upi-option" onclick="selectUpi('PhonePe')" style="padding: 1rem; background: #5f259f; border-radius: 10px; cursor: pointer; text-align: center;">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/e/e1/PhonePe_Logo.svg" alt="PhonePe" style="height: 25px; filter: brightness(0) invert(1);">
+                                </div>
+                                <div class="upi-option" onclick="selectUpi('Razorpay')" style="padding: 1rem; background: #0b1a44; border-radius: 10px; cursor: pointer; text-align: center;">
+                                    <p style="color: #339aff; font-weight: 800; font-size: 0.8rem;">Razorpay</p>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>UPI ID</label>
+                                <input type="text" id="regUpiId" placeholder="username@okaxis" style="width: 100%;">
+                            </div>
+                        </div>
+
+                        <div style="text-align: center; margin-bottom: 2rem;">
+                            <p style="color: var(--text-muted);">Amount to pay: <span id="paymentAmountDisplay" style="color: white; font-weight: 700; font-size: 1.25rem;">₹5,000</span></p>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <button type="button" class="btn" style="background: rgba(255,255,255,0.1);" onclick="nextRegStep(2)">Back</button>
+                            <button type="submit" class="btn btn-primary" id="payBtn" style="width: 200px; justify-content: center;">Pay with <span id="payLabel">Card</span> <i class="fa-solid fa-lock" style="margin-left: 5px;"></i></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+
+    <!-- Member Modal -->
+    <div class="modal-overlay" id="memberModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="memberModalTitle">Add Member</h3>
+                <button class="close-modal" onclick="closeModal('memberModal')"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <form id="memberForm">
+                <input type="hidden" id="memberId">
+                <div style="display: flex; gap: 1rem;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>First Name</label>
+                        <input type="text" id="memberFirstName" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Last Name</label>
+                        <input type="text" id="memberLastName" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="memberEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="memberPhone" required>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="memberStatus">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                        <option value="Suspended">Suspended</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn" style="background: rgba(255,255,255,0.1); color: white;" onclick="closeModal('memberModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Trainer Modal -->
+    <div class="modal-overlay" id="trainerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="trainerModalTitle">Add Trainer</h3>
+                <button class="close-modal" onclick="closeModal('trainerModal')"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <form id="trainerForm">
+                <input type="hidden" id="trainerId">
+                <div style="display: flex; gap: 1rem;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>First Name</label>
+                        <input type="text" id="trainerFirstName" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Last Name</label>
+                        <input type="text" id="trainerLastName" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Specialization</label>
+                    <input type="text" id="trainerSpec" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="trainerPhone" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn" style="background: rgba(255,255,255,0.1); color: white;" onclick="closeModal('trainerModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Trainer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Equipment Modal -->
+    <div class="modal-overlay" id="equipmentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="equipmentModalTitle">Add Equipment</h3>
+                <button class="close-modal" onclick="closeModal('equipmentModal')"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <form id="equipmentForm">
+                <input type="hidden" id="equipmentId">
+                <div class="form-group">
+                    <label>Equipment Name</label>
+                    <input type="text" id="equipmentName" required>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Category</label>
+                        <input type="text" id="equipmentCat" required>
+                    </div>
+                    <div class="form-group" style="width: 100px;">
+                        <label>Quantity</label>
+                        <input type="number" id="equipmentQty" min="1" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="equipmentStatus">
+                        <option value="Available">Available</option>
+                        <option value="Under Maintenance">Under Maintenance</option>
+                        <option value="Out of Order">Out of Order</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn" style="background: rgba(255,255,255,0.1); color: white;" onclick="closeModal('equipmentModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Equipment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        let db = {
+            members: [
+                { id: 1, firstName: 'Aarav', lastName: 'Sharma', email: 'aarav.s@gmail.com', phone: '98765-43210', status: 'Active' },
+                { id: 2, firstName: 'Arjun', lastName: 'Verma', email: 'arjun.v@gmail.com', phone: '98765-43211', status: 'Active' },
+                { id: 3, firstName: 'Vivaan', lastName: 'Gupta', email: 'vivaan.g@gmail.com', phone: '98765-43212', status: 'Inactive' },
+                { id: 4, firstName: 'Aditya', lastName: 'Patel', email: 'aditya.p@gmail.com', phone: '98765-43213', status: 'Active' },
+                { id: 5, firstName: 'Vihaan', lastName: 'Singh', email: 'vihaan.s@gmail.com', phone: '98765-43214', status: 'Active' },
+                { id: 6, firstName: 'Ishaan', lastName: 'Kumar', email: 'ishaan.k@gmail.com', phone: '98765-43215', status: 'Active' },
+                { id: 7, firstName: 'Sai', lastName: 'Rao', email: 'sai.r@gmail.com', phone: '98765-43216', status: 'Suspended' },
+                { id: 8, firstName: 'Sahil', lastName: 'Reddy', email: 'sahil.r@gmail.com', phone: '98765-43217', status: 'Active' },
+                { id: 9, firstName: 'Rohan', lastName: 'Mehta', email: 'rohan.m@gmail.com', phone: '98765-43218', status: 'Active' },
+                { id: 10, firstName: 'Aryan', lastName: 'Joshi', email: 'aryan.j@gmail.com', phone: '98765-43219', status: 'Active' },
+                { id: 11, firstName: 'Ananya', lastName: 'Khan', email: 'ananya.k@gmail.com', phone: '98765-43220', status: 'Active' },
+                { id: 12, firstName: 'Diya', lastName: 'Iyer', email: 'diya.i@gmail.com', phone: '98765-43221', status: 'Active' },
+                { id: 13, firstName: 'Ishani', lastName: 'Nair', email: 'ishani.n@gmail.com', phone: '98765-43222', status: 'Inactive' },
+                { id: 14, firstName: 'Kavya', lastName: 'Kulkarni', email: 'kavya.k@gmail.com', phone: '98765-43223', status: 'Active' },
+                { id: 15, firstName: 'Myra', lastName: 'Deshmukh', email: 'myra.d@gmail.com', phone: '98765-43224', status: 'Active' },
+                { id: 16, firstName: 'Navya', lastName: 'Bose', email: 'navya.b@gmail.com', phone: '98765-43225', status: 'Active' },
+                { id: 17, firstName: 'Pari', lastName: 'Chatterjee', email: 'pari.c@gmail.com', phone: '98765-43226', status: 'Active' },
+                { id: 18, firstName: 'Rhea', lastName: 'Mukherjee', email: 'rhea.m@gmail.com', phone: '98765-43227', status: 'Suspended' },
+                { id: 19, firstName: 'Saanvi', lastName: 'Das', email: 'saanvi.d@gmail.com', phone: '98765-43228', status: 'Active' },
+                { id: 20, firstName: 'Tanvi', lastName: 'Mishra', email: 'tanvi.m@gmail.com', phone: '98765-43229', status: 'Active' },
+                { id: 21, firstName: 'Dev', lastName: 'Pandey', email: 'dev.p@gmail.com', phone: '98765-43230', status: 'Active' },
+                { id: 22, firstName: 'Kabir', lastName: 'Tiwari', email: 'kabir.t@gmail.com', phone: '98765-43231', status: 'Active' },
+                { id: 23, firstName: 'Advait', lastName: 'Dubey', email: 'advait.d@gmail.com', phone: '98765-43232', status: 'Inactive' },
+                { id: 24, firstName: 'Reyansh', lastName: 'Chauhan', email: 'reyansh.c@gmail.com', phone: '98765-43233', status: 'Active' },
+                { id: 25, firstName: 'Kiaan', lastName: 'Thakur', email: 'kiaan.t@gmail.com', phone: '98765-43234', status: 'Active' },
+                { id: 26, firstName: 'Dhruv', lastName: 'Yadav', email: 'dhruv.y@gmail.com', phone: '98765-43235', status: 'Active' },
+                { id: 27, firstName: 'Ishaan', lastName: 'Malhotra', email: 'ishaan.m@gmail.com', phone: '98765-43236', status: 'Active' },
+                { id: 28, firstName: 'Rudransh', lastName: 'Kapoor', email: 'rudransh.k@gmail.com', phone: '98765-43237', status: 'Active' },
+                { id: 29, firstName: 'Arav', lastName: 'Khanna', email: 'arav.k@gmail.com', phone: '98765-43238', status: 'Active' },
+                { id: 30, firstName: 'Zoya', lastName: 'Siddiqui', email: 'zoya.s@gmail.com', phone: '98765-43239', status: 'Active' },
+                { id: 31, firstName: 'Sanya', lastName: 'Agrawal', email: 'sanya.a@gmail.com', phone: '98765-43240', status: 'Active' },
+                { id: 32, firstName: 'Kiara', lastName: 'Bansal', email: 'kiara.b@gmail.com', phone: '98765-43241', status: 'Active' },
+                { id: 33, firstName: 'Avni', lastName: 'Jain', email: 'avni.j@gmail.com', phone: '98765-43242', status: 'Inactive' },
+                { id: 34, firstName: 'Prisha', lastName: 'Shah', email: 'prisha.s@gmail.com', phone: '98765-43243', status: 'Active' },
+                { id: 35, firstName: 'Meera', lastName: 'Goyal', email: 'meera.g@gmail.com', phone: '98765-43244', status: 'Active' },
+                { id: 36, firstName: 'Sara', lastName: 'Sarin', email: 'sara.s@gmail.com', phone: '98765-43245', status: 'Active' },
+                { id: 37, firstName: 'Amara', lastName: 'Sethi', email: 'amara.s@gmail.com', phone: '98765-43246', status: 'Active' },
+                { id: 38, firstName: 'Inaya', lastName: 'Bahl', email: 'inaya.b@gmail.com', phone: '98765-43247', status: 'Suspended' },
+                { id: 39, firstName: 'Kyra', lastName: 'Oberoi', email: 'kyra.o@gmail.com', phone: '98765-43248', status: 'Active' },
+                { id: 40, firstName: 'Mira', lastName: 'Luthra', email: 'mira.l@gmail.com', phone: '98765-43249', status: 'Active' },
+                { id: 41, firstName: 'Rahul', lastName: 'Bajaj', email: 'rahul.b@gmail.com', phone: '98765-43250', status: 'Active' },
+                { id: 42, firstName: 'Siddharth', lastName: 'Singhal', email: 'sid.s@gmail.com', phone: '98765-43251', status: 'Active' },
+                { id: 43, firstName: 'Vikram', lastName: 'Chhabra', email: 'vikram.c@gmail.com', phone: '98765-43252', status: 'Inactive' },
+                { id: 44, firstName: 'Manish', lastName: 'Dutta', email: 'manish.d@gmail.com', phone: '98765-43253', status: 'Active' },
+                { id: 45, firstName: 'Preeti', lastName: 'Sinha', email: 'preeti.s@gmail.com', phone: '98765-43254', status: 'Active' },
+                { id: 46, firstName: 'Sneha', lastName: 'Ranganathan', email: 'sneha.r@gmail.com', phone: '98765-43255', status: 'Active' },
+                { id: 47, firstName: 'Amit', lastName: 'Choudhury', email: 'amit.c@gmail.com', phone: '98765-43256', status: 'Active' },
+                { id: 48, firstName: 'Suresh', lastName: 'Pillai', email: 'suresh.p@gmail.com', phone: '98765-43257', status: 'Active' },
+                { id: 49, firstName: 'Kiran', lastName: 'Menon', email: 'kiran.m@gmail.com', phone: '98765-43258', status: 'Active' },
+                { id: 50, firstName: 'Lakshmi', lastName: 'Swaminathan', email: 'lakshmi.s@gmail.com', phone: '98765-43259', status: 'Active' },
+                { id: 51, firstName: 'Ganesh', lastName: 'Prasad', email: 'ganesh.p@gmail.com', phone: '98765-43260', status: 'Active' },
+                { id: 52, firstName: 'Kartik', lastName: 'Aryan', email: 'kartik.a@gmail.com', phone: '98765-43261', status: 'Active' },
+                { id: 53, firstName: 'Shruti', lastName: 'Hasan', email: 'shruti.h@gmail.com', phone: '98765-43262', status: 'Inactive' },
+                { id: 54, firstName: 'Pooja', lastName: 'Hegde', email: 'pooja.h@gmail.com', phone: '98765-43263', status: 'Active' },
+                { id: 55, firstName: 'Rashmika', lastName: 'Mandanna', email: 'rashmika.m@gmail.com', phone: '98765-43264', status: 'Active' },
+                { id: 56, firstName: 'Allu', lastName: 'Arjun', email: 'allu.a@gmail.com', phone: '98765-43265', status: 'Active' },
+                { id: 57, firstName: 'Mahesh', lastName: 'Babu', email: 'mahesh.b@gmail.com', phone: '98765-43266', status: 'Active' }
+            ],
+            trainers: [
+                { id: 1, firstName: 'Vikram', lastName: 'Singh', spec: 'Personal Trainer', phone: '91234-56701', hireDate: '2023-01-15' },
+                { id: 2, firstName: 'Priya', lastName: 'Sharma', spec: 'Personal Trainer', phone: '91234-56702', hireDate: '2023-02-10' },
+                { id: 3, firstName: 'Rahul', lastName: 'Mehta', spec: 'Personal Trainer', phone: '91234-56703', hireDate: '2023-03-05' },
+                { id: 4, firstName: 'Anjali', lastName: 'Desai', spec: 'Personal Trainer', phone: '91234-56704', hireDate: '2023-04-20' },
+                { id: 5, firstName: 'Sanjay', lastName: 'Gupta', spec: 'Personal Trainer', phone: '91234-56705', hireDate: '2023-05-12' },
+                { id: 6, firstName: 'Deepa', lastName: 'Nair', spec: 'Personal Trainer', phone: '91234-56706', hireDate: '2023-06-18' },
+                { id: 7, firstName: 'Arjun', lastName: 'Patel', spec: 'Personal Trainer', phone: '91234-56707', hireDate: '2023-07-22' },
+                { id: 8, firstName: 'Karan', lastName: 'Kapoor', spec: 'General Trainer (Yoga)', phone: '91234-56708', hireDate: '2023-08-14' },
+                { id: 9, firstName: 'Simran', lastName: 'Kaur', spec: 'General Trainer (Cardio)', phone: '91234-56709', hireDate: '2023-09-01' },
+                { id: 10, firstName: 'Rishi', lastName: 'Varma', spec: 'General Trainer (Zumba)', phone: '91234-56710', hireDate: '2023-10-10' },
+                { id: 11, firstName: 'Nisha', lastName: 'Reddy', spec: 'General Trainer (Pilates)', phone: '91234-56711', hireDate: '2023-11-05' },
+                { id: 12, firstName: 'Manish', lastName: 'Iyer', spec: 'General Trainer (HIIT)', phone: '91234-56712', hireDate: '2023-12-12' },
+                { id: 13, firstName: 'Pooja', lastName: 'Joshi', spec: 'General Trainer (Strength)', phone: '91234-56713', hireDate: '2024-01-08' },
+                { id: 14, firstName: 'Akash', lastName: 'Malhotra', spec: 'General Trainer (Yoga)', phone: '91234-56714', hireDate: '2024-01-15' },
+                { id: 15, firstName: 'Sonia', lastName: 'Bose', spec: 'General Trainer (Cardio)', phone: '91234-56715', hireDate: '2024-02-01' },
+                { id: 16, firstName: 'Vivek', lastName: 'Chopra', spec: 'General Trainer (CrossFit)', phone: '91234-56716', hireDate: '2024-02-10' },
+                { id: 17, firstName: 'Tanya', lastName: 'Sethi', spec: 'General Trainer (Zumba)', phone: '91234-56717', hireDate: '2024-02-20' },
+                { id: 18, firstName: 'Rohit', lastName: 'Bajaj', spec: 'General Trainer (Pilates)', phone: '91234-56718', hireDate: '2024-03-01' },
+                { id: 19, firstName: 'Megha', lastName: 'Singhania', spec: 'General Trainer (Yoga)', phone: '91234-56719', hireDate: '2024-03-10' },
+                { id: 20, firstName: 'Abhishek', lastName: 'Rao', spec: 'General Trainer (Strength)', phone: '91234-56720', hireDate: '2024-03-15' }
+            ],
+            equipment: [
+                { id: 1, name: 'Treadmill X100', category: 'Cardio', purpose: 'Running & Stamina', status: 'Available', qty: 10 },
+                { id: 2, name: 'Spin Bike Pro', category: 'Cardio', purpose: 'Cycle Training', status: 'Available', qty: 15 },
+                { id: 3, name: 'Elliptical XT', category: 'Cardio', purpose: 'Low-impact Cardio', status: 'Available', qty: 8 },
+                { id: 4, name: 'Rowing Machine', category: 'Cardio', purpose: 'Full Body Endurance', status: 'Available', qty: 5 },
+                { id: 5, name: 'Stair Master', category: 'Cardio', purpose: 'Glute & Leg Burn', status: 'Available', qty: 4 },
+                { id: 6, name: 'Olympic Bench Press', category: 'Strength', purpose: 'Chest Development', status: 'Available', qty: 6 },
+                { id: 7, name: 'Power Squat Rack', category: 'Strength', purpose: 'Leg & Core Strength', status: 'Available', qty: 4 },
+                { id: 8, name: '45-Deg Leg Press', category: 'Strength', purpose: 'Lower Body Bulk', status: 'Available', qty: 3 },
+                { id: 9, name: 'Lat Pulldown Station', category: 'Strength', purpose: 'Back & Lats', status: 'Available', qty: 4 },
+                { id: 10, name: 'Dumbbell Set (2.5-50kg)', category: 'Strength', purpose: 'Free Weight Training', status: 'Available', qty: 3 },
+                { id: 11, name: 'Kettlebell Rack', category: 'Functional', purpose: 'Explosive Power', status: 'Available', qty: 2 },
+                { id: 12, name: 'Heavy Battle Ropes', category: 'Functional', purpose: 'HIIT & Arm Power', status: 'Available', qty: 4 },
+                { id: 13, name: 'Medicine Ball Set', category: 'Functional', purpose: 'Core & Coordination', status: 'Available', qty: 12 },
+                { id: 14, name: 'TRX Suspension Kit', category: 'Functional', purpose: 'Bodyweight Resistance', status: 'Available', qty: 6 },
+                { id: 15, name: 'Smith Machine', category: 'Strength', purpose: 'Guided Heavy Lifting', status: 'Available', qty: 2 },
+                { id: 16, name: 'Cable Crossover 360', category: 'Strength', purpose: 'Isolation Exercises', status: 'Available', qty: 2 },
+                { id: 17, name: 'Leg Extension Machine', category: 'Strength', purpose: 'Quad Isolation', status: 'Under Maintenance', qty: 2 },
+                { id: 18, name: 'Multi-Grip Pull-up Bar', category: 'Functional', purpose: 'Upper Body Bodyweight', status: 'Available', qty: 5 }
+            ],
+            revenue: 852400,
+            revenueByMonth: [
+                { month: 'Jan', value: 420000 },
+                { month: 'Feb', value: 480000 },
+                { month: 'Mar', value: 590000 },
+                { month: 'Apr', value: 720000 },
+                { month: 'May', value: 852400 }
+            ],
+            recentActivity: [
+                { memberId: 1, action: 'Checked in', time: '5 mins ago' },
+                { memberId: 4, action: 'Started Workout', time: '12 mins ago' },
+                { memberId: 11, action: 'Renewed Pro Plan', time: '45 mins ago' },
+                { memberId: 25, action: 'Checked out', time: '1 hour ago' },
+                { memberId: 57, action: 'Joined Nittro Gym', time: '2 hours ago' }
+            ]
+        };
+
+        // --- Core UI Logic ---
+
+        // Navigation
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.data-section');
+        const pageTitle = document.getElementById('pageTitle');
+        const sidebar = document.getElementById('sidebar');
+        const menuToggle = document.getElementById('menuToggle');
+
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                // Update active nav
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+
+                // Update title
+                pageTitle.textContent = item.textContent.trim();
+
+                // Hide all sections
+                sections.forEach(sec => sec.classList.remove('active'));
+
+                // Show target section
+                const targetId = item.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+
+                // Close sidebar on mobile
+                if(window.innerWidth <= 992) {
+                    sidebar.classList.remove('active');
+                }
+
+                // Render specific views
+                if (targetId === 'dashboard') updateDashboard();
+                if (targetId === 'members') renderMembers();
+                if (targetId === 'trainers') renderTrainers();
+                if (targetId === 'equipment') renderEquipment();
+            });
+        });
+
+        // Toast Notifications
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? '<i class="fa-solid fa-check-circle" style="color:var(--accent-color);"></i>' : '<i class="fa-solid fa-exclamation-circle" style="color:var(--danger-color);"></i>';
+            
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s ease forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Modal Logic
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            // Reset form inside modal
+            const form = document.querySelector(`#${id} form`);
+            if(form) form.reset();
+            
+            // Clear hidden ID inputs
+            if(id === 'memberModal') document.getElementById('memberId').value = '';
+            if(id === 'trainerModal') document.getElementById('trainerId').value = '';
+            if(id === 'equipmentModal') document.getElementById('equipmentId').value = '';
+
+            // Reset titles
+            if(id === 'memberModal') document.getElementById('memberModalTitle').textContent = 'Add Member';
+            if(id === 'trainerModal') document.getElementById('trainerModalTitle').textContent = 'Add Trainer';
+            if(id === 'equipmentModal') document.getElementById('equipmentModalTitle').textContent = 'Add Equipment';
+        }
+
+        // --- Dashboard Logic ---
+        function updateDashboard() {
+            document.getElementById('totalMembers').textContent = db.members.length;
+            document.getElementById('totalTrainers').textContent = db.trainers.length;
+            document.getElementById('totalRevenue').textContent = '₹' + db.revenue.toLocaleString('en-IN');
+            
+            let eqCount = 0;
+            db.equipment.forEach(eq => eqCount += parseInt(eq.qty));
+            document.getElementById('totalEquipment').textContent = eqCount;
+
+            // Update Revenue Graph (SVG Line Plot)
+            const graphContainer = document.getElementById('monthlyRevenueGraph');
+            if (graphContainer) {
+                graphContainer.innerHTML = '';
+                const maxRev = Math.max(...db.revenueByMonth.map(m => m.value));
+                const points = [];
+                const width = 500;
+                const height = 200;
+                
+                db.revenueByMonth.forEach((data, i) => {
+                    const x = (i / (db.revenueByMonth.length - 1)) * width;
+                    const y = height - (data.value / maxRev) * (height - 40) - 20;
+                    points.push(`${x},${y}`);
+                    
+                    // Add X-Axis Labels
+                    graphContainer.innerHTML += `
+                        <div style="text-align: center; flex: 1;">
+                            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">${data.month}</span>
+                        </div>
+                    `;
+                });
+
+                // Update SVG Path
+                const d = `M ${points.join(' L ')}`;
+                const fillD = `${d} L ${width},${height} L 0,${height} Z`;
+                
+                document.getElementById('revenueLine').setAttribute('d', d);
+                document.getElementById('revenueLineFill').setAttribute('d', fillD);
+                
+                // Animate path
+                const path = document.getElementById('revenueLine');
+                const length = path.getTotalLength();
+                path.style.strokeDasharray = length;
+                path.style.strokeDashoffset = length;
+                path.animate([
+                    { strokeDashoffset: length },
+                    { strokeDashoffset: 0 }
+                ], { duration: 1500, easing: 'ease-out', fill: 'forwards' });
+            }
+
+            // Dynamic Activity
+            const activityTbody = document.getElementById('activityTableBody');
+            activityTbody.innerHTML = '';
+            
+            db.recentActivity.forEach(act => {
+                const member = db.members.find(m => m.id === act.memberId);
+                const name = member ? `${member.firstName} ${member.lastName}` : 'Unknown Member';
+                activityTbody.innerHTML += `
+                    <tr>
+                        <td>${name}</td>
+                        <td>${act.action}</td>
+                        <td>${act.time}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // --- Members CRUD ---
+        function renderMembers(filter = '') {
+            const tbody = document.getElementById('membersTableBody');
+            tbody.innerHTML = '';
+            
+            const filtered = db.members.filter(m => 
+                m.firstName.toLowerCase().includes(filter.toLowerCase()) || 
+                m.lastName.toLowerCase().includes(filter.toLowerCase())
+            );
+
+            filtered.forEach(m => {
+                const badgeClass = m.status === 'Active' ? 'active' : (m.status === 'Inactive' ? 'inactive' : 'maintenance');
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${m.id}</td>
+                        <td>${m.firstName} ${m.lastName}</td>
+                        <td>${m.email}</td>
+                        <td>${m.phone}</td>
+                        <td><span class="badge ${badgeClass}">${m.status}</span></td>
+                        <td>
+                            <button class="btn btn-icon edit" onclick="editMember(${m.id})"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn btn-icon delete" onclick="deleteMember(${m.id})"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.getElementById('searchMembers').addEventListener('input', (e) => renderMembers(e.target.value));
+
+        document.getElementById('memberForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('memberId').value;
+            const member = {
+                firstName: document.getElementById('memberFirstName').value,
+                lastName: document.getElementById('memberLastName').value,
+                email: document.getElementById('memberEmail').value,
+                phone: document.getElementById('memberPhone').value,
+                status: document.getElementById('memberStatus').value
+            };
+
+            if (id) { // Update
+                const index = db.members.findIndex(m => m.id == id);
+                db.members[index] = { ...db.members[index], ...member };
+                showToast('Member updated successfully');
+            } else { // Create
+                const newId = db.members.length > 0 ? Math.max(...db.members.map(m => m.id)) + 1 : 1;
+                db.members.push({ id: newId, ...member });
+                showToast('Member added successfully');
+            }
+
+            closeModal('memberModal');
+            renderMembers();
+            updateDashboard();
+        });
+
+        function editMember(id) {
+            const m = db.members.find(m => m.id == id);
+            document.getElementById('memberId').value = m.id;
+            document.getElementById('memberFirstName').value = m.firstName;
+            document.getElementById('memberLastName').value = m.lastName;
+            document.getElementById('memberEmail').value = m.email;
+            document.getElementById('memberPhone').value = m.phone;
+            document.getElementById('memberStatus').value = m.status;
+            
+            document.getElementById('memberModalTitle').textContent = 'Edit Member';
+            openModal('memberModal');
+        }
+
+        window.deleteMember = function(id) {
+            if(confirm('Are you sure you want to delete this member?')) {
+                db.members = db.members.filter(m => m.id != id);
+                renderMembers();
+                updateDashboard();
+                showToast('Member deleted');
+            }
+        }
+
+        // --- Trainers CRUD ---
+        function renderTrainers(filter = '') {
+            const tbody = document.getElementById('trainersTableBody');
+            tbody.innerHTML = '';
+            
+            const filtered = db.trainers.filter(t => 
+                t.firstName.toLowerCase().includes(filter.toLowerCase()) || 
+                t.lastName.toLowerCase().includes(filter.toLowerCase())
+            );
+
+            filtered.forEach(t => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${t.id}</td>
+                        <td>${t.firstName} ${t.lastName}</td>
+                        <td>${t.spec}</td>
+                        <td>${t.phone}</td>
+                        <td>${t.hireDate}</td>
+                        <td>
+                            <button class="btn btn-icon edit" onclick="editTrainer(${t.id})"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn btn-icon delete" onclick="deleteTrainer(${t.id})"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.getElementById('searchTrainers').addEventListener('input', (e) => renderTrainers(e.target.value));
+
+        document.getElementById('trainerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('trainerId').value;
+            const trainer = {
+                firstName: document.getElementById('trainerFirstName').value,
+                lastName: document.getElementById('trainerLastName').value,
+                spec: document.getElementById('trainerSpec').value,
+                phone: document.getElementById('trainerPhone').value
+            };
+
+            if (id) { // Update
+                const index = db.trainers.findIndex(t => t.id == id);
+                db.trainers[index] = { ...db.trainers[index], ...trainer };
+                showToast('Trainer updated successfully');
+            } else { // Create
+                const newId = db.trainers.length > 0 ? Math.max(...db.trainers.map(t => t.id)) + 1 : 1;
+                db.trainers.push({ id: newId, ...trainer, hireDate: new Date().toISOString().split('T')[0] });
+                showToast('Trainer added successfully');
+            }
+
+            closeModal('trainerModal');
+            renderTrainers();
+            updateDashboard();
+        });
+
+        function editTrainer(id) {
+            const t = db.trainers.find(t => t.id == id);
+            document.getElementById('trainerId').value = t.id;
+            document.getElementById('trainerFirstName').value = t.firstName;
+            document.getElementById('trainerLastName').value = t.lastName;
+            document.getElementById('trainerSpec').value = t.spec;
+            document.getElementById('trainerPhone').value = t.phone;
+            
+            document.getElementById('trainerModalTitle').textContent = 'Edit Trainer';
+            openModal('trainerModal');
+        }
+
+        window.deleteTrainer = function(id) {
+            if(confirm('Are you sure you want to delete this trainer?')) {
+                db.trainers = db.trainers.filter(t => t.id != id);
+                renderTrainers();
+                updateDashboard();
+                showToast('Trainer deleted');
+            }
+        }
+
+        // --- Equipment CRUD ---
+        function renderEquipment(filter = '') {
+            const tbody = document.getElementById('equipmentTableBody');
+            tbody.innerHTML = '';
+            
+            const filtered = db.equipment.filter(e => 
+                e.name.toLowerCase().includes(filter.toLowerCase())
+            );
+
+            filtered.forEach(e => {
+                let badgeClass = 'active';
+                if(e.status === 'Under Maintenance') badgeClass = 'maintenance';
+                if(e.status === 'Out of Order') badgeClass = 'inactive';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${e.id}</td>
+                        <td>${e.name}</td>
+                        <td><span style="font-size: 0.8rem; color: var(--text-muted);">${e.purpose}</span></td>
+                        <td><span class="badge ${badgeClass}">${e.status}</span></td>
+                        <td>${e.qty}</td>
+                        <td>
+                            <button class="btn btn-icon edit" onclick="editEquipment(${e.id})"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn btn-icon delete" onclick="deleteEquipment(${e.id})"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.getElementById('searchEquipment').addEventListener('input', (e) => renderEquipment(e.target.value));
+
+        document.getElementById('equipmentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('equipmentId').value;
+            const equip = {
+                name: document.getElementById('equipmentName').value,
+                category: document.getElementById('equipmentCat').value,
+                qty: document.getElementById('equipmentQty').value,
+                status: document.getElementById('equipmentStatus').value
+            };
+
+            if (id) { // Update
+                const index = db.equipment.findIndex(eq => eq.id == id);
+                db.equipment[index] = { ...db.equipment[index], ...equip };
+                showToast('Equipment updated successfully');
+            } else { // Create
+                const newId = db.equipment.length > 0 ? Math.max(...db.equipment.map(eq => eq.id)) + 1 : 1;
+                db.equipment.push({ id: newId, ...equip });
+                showToast('Equipment added successfully');
+            }
+
+            closeModal('equipmentModal');
+            renderEquipment();
+            updateDashboard();
+        });
+
+        function editEquipment(id) {
+            const e = db.equipment.find(eq => eq.id == id);
+            document.getElementById('equipmentId').value = e.id;
+            document.getElementById('equipmentName').value = e.name;
+            document.getElementById('equipmentCat').value = e.category;
+            document.getElementById('equipmentQty').value = e.qty;
+            document.getElementById('equipmentStatus').value = e.status;
+            
+            document.getElementById('equipmentModalTitle').textContent = 'Edit Equipment';
+            openModal('equipmentModal');
+        }
+
+        window.deleteEquipment = function(id) {
+            if(confirm('Are you sure you want to delete this equipment?')) {
+                db.equipment = db.equipment.filter(eq => eq.id != id);
+                renderEquipment();
+                updateDashboard();
+                showToast('Equipment deleted');
+            }
+        }
+
+        // --- Registration Logic ---
+        function nextRegStep(step) {
+            document.getElementById('reg-step-1').style.display = step === 1 ? 'block' : 'none';
+            document.getElementById('reg-step-2').style.display = step === 2 ? 'block' : 'none';
+            document.getElementById('reg-step-3').style.display = step === 3 ? 'block' : 'none';
+
+            // Update indicators
+            document.querySelectorAll('.reg-step').forEach((el, i) => {
+                if (i + 1 < step) {
+                    el.querySelector('div').style.background = '#10b981';
+                    el.querySelector('div').innerHTML = '<i class="fa-solid fa-check"></i>';
+                } else if (i + 1 === step) {
+                    el.querySelector('div').style.background = '#ff4b2b';
+                    el.querySelector('div').innerHTML = step;
+                    el.classList.add('active');
+                } else {
+                    el.querySelector('div').style.background = 'rgba(255,255,255,0.1)';
+                    el.querySelector('div').innerHTML = i + 1;
+                    el.classList.remove('active');
+                }
+            });
+        }
+
+        function selectPlan(plan, price) {
+            document.getElementById('selectedPlan').value = plan;
+            document.getElementById('planPrice').value = price;
+            document.getElementById('paymentAmountDisplay').textContent = '₹' + price.toLocaleString('en-IN');
+            
+            // Highlight selected card
+            document.querySelectorAll('.plan-card').forEach(card => {
+                card.style.borderColor = 'rgba(255,255,255,0.05)';
+                if (card.querySelector('h3').textContent === plan) {
+                    card.style.borderColor = '#ff4b2b';
+                }
+            });
+        }
+
+        function setPayMethod(method) {
+            document.getElementById('pay-view-card').style.display = method === 'card' ? 'block' : 'none';
+            document.getElementById('pay-view-upi').style.display = method === 'upi' ? 'block' : 'none';
+            
+            document.getElementById('pay-card-btn').classList.toggle('active', method === 'card');
+            document.getElementById('pay-upi-btn').classList.toggle('active', method === 'upi');
+            
+            if(method === 'card') {
+                document.getElementById('pay-card-btn').style.borderColor = '#ff4b2b';
+                document.getElementById('pay-upi-btn').style.borderColor = 'rgba(255,255,255,0.1)';
+            } else {
+                document.getElementById('pay-upi-btn').style.borderColor = '#ff4b2b';
+                document.getElementById('pay-card-btn').style.borderColor = 'rgba(255,255,255,0.1)';
+            }
+
+            document.getElementById('payLabel').textContent = method === 'card' ? 'Card' : 'UPI';
+        }
+
+        function selectUpi(app) {
+            document.querySelectorAll('.upi-option').forEach(opt => {
+                opt.style.outline = 'none';
+                if (opt.querySelector('img, p').alt === app || opt.innerText.includes(app)) {
+                    opt.style.outline = '2px solid #ff4b2b';
+                    opt.style.outlineOffset = '2px';
+                }
+            });
+            document.getElementById('payLabel').textContent = app;
+        }
+
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const payBtn = document.getElementById('payBtn');
+            payBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+            payBtn.disabled = true;
+
+            setTimeout(() => {
+                const name = document.getElementById('regName').value;
+                const email = document.getElementById('regEmail').value;
+                const phone = document.getElementById('regPhone').value;
+                const plan = document.getElementById('selectedPlan').value;
+                const [firstName, ...lastNameParts] = name.split(' ');
+                const lastName = lastNameParts.join(' ');
+
+                // Add to DB
+                const newId = Math.max(...db.members.map(m => m.id)) + 1;
+                db.members.push({
+                    id: newId,
+                    firstName: firstName || name,
+                    lastName: lastName || '',
+                    email: email,
+                    phone: phone,
+                    status: 'Active'
+                });
+
+                // Log Activity
+                db.recentActivity.unshift({
+                    memberId: newId,
+                    action: `Purchased ${plan} Plan`,
+                    time: 'Just now'
+                });
+
+                showToast(`Welcome to Nittro Gym, ${firstName}! Registration successful.`);
+                
+                // Reset and go to Dashboard
+                this.reset();
+                nextRegStep(1);
+                document.querySelector('.nav-item[data-target="dashboard"]').click();
+                
+                payBtn.innerHTML = 'Pay & Complete <i class="fa-solid fa-lock"></i>';
+                payBtn.disabled = false;
+            }, 2000);
+        });
+
+        // Initialize App
+        updateDashboard();
+    </script>
+</body>
+</html>
